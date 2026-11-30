@@ -4,12 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*']
     paths:
       - 'apps/mobile/**'
       - '.github/workflows/android-apk.yml'
-  push:
-    tags:
-      - 'v*'
 
 permissions:
   contents: write
@@ -22,7 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: ''
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,7 +33,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/apps/mobile/App.tsx" App.tsx
           cp "$GITHUB_WORKSPACE/apps/mobile/config.ts" config.ts
           npm install --no-audit --no-fund
-          npm install --no-audit --no-fund @react-native-async-storage/async-storage @supabase/supabase-js react-native-image-picker
+          npm install --no-audit --no-fund @react-native-async-storage/async-storage @supabase/supabase-js react-native-image-picker react-native-url-polyfill
       - name: Build debug APK
         working-directory: /tmp/PABMobile/android
         run: ./gradlew assembleDebug
