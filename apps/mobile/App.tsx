@@ -62,8 +62,11 @@ export default function App() {
       Alert.alert('Editor not configured', 'Set the editor URL in apps/mobile/config.ts.');
       return;
     }
-    const baseUrl = EDITOR_URL.endsWith('/') ? EDITOR_URL.slice(0, -1) : EDITOR_URL;
-    const target = code ? `${baseUrl}/?session=${encodeURIComponent(code)}` : baseUrl;
+    try {
+      const baseUrl = EDITOR_URL.endsWith('/') ? EDITOR_URL.slice(0, -1) : EDITOR_URL;
+      const target = code ? `${baseUrl}/?session=${encodeURIComponent(code)}` : baseUrl;
+      await Linking.openURL(target);
+    }
     catch { Alert.alert('Could not open editor', 'Check the editor URL and try again.'); }
   };
 
