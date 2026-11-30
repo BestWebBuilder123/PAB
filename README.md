@@ -1,44 +1,48 @@
 # Project PAB
 
-Project PAB is a mobile companion app and browser coding workspace.
+PAB is a browser coding workspace with an Android companion app and Supabase-backed shared sessions.
 
-## What's in this repository
+## Web workspace
 
-- `index.html` — the current connected web session page.
-- `apps/mobile/` — the Android companion app source, built with **bare React Native CLI (not Expo)**.
-- `.github/workflows/android-apk.yml` — builds a debug APK in GitHub Actions.
-- `supabase/` — database migration and Edge Functions.
+The root `index.html` is the deployed single-file web workspace. It includes:
+- HTML, CSS and JavaScript editors powered by CodeMirror
+- Live preview in a sandboxed frame
+- Local draft saving
+- Create/join session flow
+- Cloud file sync through Supabase when connected
 
-## Android app
+## Android companion
 
-The mobile app can create a PAB session and open the web workspace. It also includes a photo-selection example using `react-native-image-picker`, which opens Android's system photo picker instead of requesting broad storage permission.
+The Android app is **bare React Native CLI — not Expo**.
 
-The native Android project is generated during the GitHub Actions build. This keeps Android Studio off the user's device while still producing a native APK.
+- Create a shared PAB session and get a join code.
+- View saved sessions.
+- Open the web workspace for the selected session.
+- Choose a project image using Android's system photo picker through `react-native-image-picker`; broad storage access is not requested.
+
+The native Android project is generated on GitHub's build runner, so Android Studio is not required on the user's phone.
 
 ### Get the APK
 
 1. Open the repository's **Actions** tab.
-2. Open the latest **Build PAB Android APK** run.
-3. Download the `pab-android-debug` artifact.
+2. Select **Build PAB Android APK**.
+3. Download the `pab-android-debug` artifact from a successful run.
 
-To publish an APK under **Releases**, create and push a version tag such as `v0.1.0`. The workflow attaches the APK to that GitHub Release.
+A version tag such as `v0.1.0` also publishes the APK to GitHub Releases.
 
-## Web app
+## Supabase
 
-The root `index.html` is currently a connected session page. The full React/Vite code editor source from the starter archive has not yet been migrated into this repository, so this is not yet the complete browser IDE.
-
-## Supabase backend
-
-The Supabase database schema and both Edge Functions are deployed to project `nvyookkankqhazmdkvuh`.
+The database schema and Edge Functions are deployed to project `nvyookkankqhazmdkvuh`.
 
 - Project URL: `https://nvyookkankqhazmdkvuh.supabase.co`
-- Edge Functions: `create-session`, `join-session`
+- Functions: `create-session`, `join-session`
+- Public client key is embedded in the web and Android clients. No service-role key is included in client code.
 
-Use only the public publishable key in client apps. Never put a service-role key in browser or Android app code.
+Enable **Anonymous Sign-Ins** in Supabase Authentication for the session flow to work.
 
-## Remaining release checks
+## Deployment notes
 
-- Confirm Anonymous Sign-Ins are enabled in Supabase Authentication.
-- Add rate limiting to session-code joining before public launch.
-- Run and inspect the first Android APK build in GitHub Actions.
-- Migrate and deploy the full React/Vite browser editor.
+- GitHub Pages workflow: `.github/workflows/pages.yml`
+- Android APK workflow: `.github/workflows/android-apk.yml`
+- If the Pages workflow reports that no Pages site exists, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**, then rerun the Pages workflow.
+- Session-code joining still needs server-side rate limiting before a public launch.
