@@ -1,6 +1,6 @@
 import 'react-native-url-polyfill/auto';
 import React, {useMemo, useState} from 'react';
-import {ActivityIndicator, Alert, Image, Linking, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ActivityIndicator, Alert, Image, Linking, SafeAreaView, ScrollView, Share, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {createClient} from '@supabase/supabase-js';
 import {launchImageLibrary, type Asset} from 'react-native-image-picker';
@@ -62,7 +62,7 @@ export default function App() {
       Alert.alert('Editor not configured', 'Set the editor URL in apps/mobile/config.ts.');
       return;
     }
-    try { await Linking.openURL(EDITOR_URL); }
+    try { const target = code ? `${EDITOR_URL.replace(/\\/$/, '')}/?session=${encodeURIComponent(code)}` : EDITOR_URL; await Linking.openURL(target); }
     catch { Alert.alert('Could not open editor', 'Check the editor URL and try again.'); }
   };
 
@@ -85,7 +85,7 @@ export default function App() {
           <View style={styles.actionCopy}><Text style={styles.primaryTitle}>Create a session</Text><Text style={styles.actionSub}>Start a shared coding workspace</Text></View>
           <Text style={styles.arrow}>›</Text>
         </TouchableOpacity>
-        {code ? <View style={styles.codeCard}><Text style={styles.eyebrow}>YOUR SESSION CODE</Text><Text selectable style={styles.code}>{code}</Text><Text style={styles.help}>Enter this code in the PAB web workspace.</Text></View> : null}
+        {code ? <View style={styles.codeCard}><Text style={styles.eyebrow}>YOUR SESSION CODE</Text><Text selectable style={styles.code}>{code}</Text><Text style={styles.help}>Use this code to join from another device.</Text><TouchableOpacity style={styles.shareButton} onPress={() => void Share.share({message: `Join my PAB workspace with code: ${code}`})}><Text style={styles.shareText}>Share session code ↗</Text></TouchableOpacity></View> : null}
         <TouchableOpacity style={styles.secondary} onPress={choosePhoto} activeOpacity={0.85}>
           <Text style={styles.photoIcon}>▧</Text><View style={styles.actionCopy}><Text style={styles.secondaryTitle}>Choose a project photo</Text><Text style={styles.actionSub}>Opens Android's system photo picker</Text></View><Text style={styles.arrow}>›</Text>
         </TouchableOpacity>
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   status:{marginLeft:'auto',flexDirection:'row',alignItems:'center',gap:6},statusDot:{width:6,height:6,borderRadius:4,backgroundColor:'#75d6aa'},statusText:{fontSize:8,color:'#9aa4b6',letterSpacing:1},
   hero:{marginTop:48,marginBottom:27},eyebrow:{fontSize:9,fontWeight:'800',letterSpacing:1.7,color:'#a997ff'},title:{fontSize:36,lineHeight:43,fontWeight:'900',letterSpacing:-1.8,color:'#f6f6fb',marginTop:14},accent:{color:'#a18eff'},description:{fontSize:13,lineHeight:21,color:'#9da2b0',marginTop:13,maxWidth:330},
   primary:{minHeight:76,borderRadius:16,backgroundColor:'#7864e3',paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:13},actionIcon:{width:28,fontSize:27,color:'#fff',textAlign:'center'},actionCopy:{flex:1},primaryTitle:{fontSize:14,color:'#fff',fontWeight:'800'},actionSub:{fontSize:10,color:'#d2cafa',marginTop:4},arrow:{fontSize:28,color:'#fff',opacity:.8},
-  codeCard:{marginTop:14,backgroundColor:'#201d37',borderColor:'#55499a',borderWidth:1,borderRadius:14,padding:15},code:{fontSize:25,fontWeight:'900',letterSpacing:3,color:'#fff',marginTop:9},help:{fontSize:10,color:'#aaa4ca',marginTop:6},
+  codeCard:{marginTop:14,backgroundColor:'#201d37',borderColor:'#55499a',borderWidth:1,borderRadius:14,padding:15},shareButton:{marginTop:12,alignSelf:'flex-start',backgroundColor:'#3b3268',paddingHorizontal:12,paddingVertical:9,borderRadius:8},shareText:{fontSize:11,color:'#e4deff',fontWeight:'800'},code:{fontSize:25,fontWeight:'900',letterSpacing:3,color:'#fff',marginTop:9},help:{fontSize:10,color:'#aaa4ca',marginTop:6},
   secondary:{marginTop:12,minHeight:70,borderRadius:15,backgroundColor:'#191e2a',borderWidth:1,borderColor:'#30384b',paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:13},photoIcon:{width:28,fontSize:23,color:'#b6a8ff',textAlign:'center'},secondaryTitle:{fontSize:13,color:'#eeeef5',fontWeight:'700'},
   previewCard:{marginTop:12,padding:10,borderRadius:14,backgroundColor:'#171b27',borderWidth:1,borderColor:'#30384b'},preview:{width:'100%',height:190,borderRadius:9,resizeMode:'cover'},
   linkButton:{marginTop:23,alignItems:'center',padding:13},linkText:{color:'#b5a8ff',fontWeight:'700',fontSize:13},note:{marginTop:10,color:'#70798b',fontSize:10,lineHeight:16,textAlign:'center'}
