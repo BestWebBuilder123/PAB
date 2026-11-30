@@ -1,3 +1,4 @@
+import 'react-native-url-polyfill/auto';
 import React, {useMemo, useState} from 'react';
 import {ActivityIndicator, Alert, Image, Linking, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
