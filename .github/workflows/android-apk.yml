@@ -1,0 +1,55 @@
+name: Build PAB Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/android-apk.yml'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: ''
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Generate bare React Native Android project
+        run: npx --yes @react-native-community/cli@latest init PABMobile --version 0.88.1 --directory /tmp/PABMobile --skip-install --pm npm
+      - name: Add PAB app source and native dependencies
+        working-directory: /tmp/PABMobile
+        run: |
+          cp "$GITHUB_WORKSPACE/apps/mobile/App.tsx" App.tsx
+          cp "$GITHUB_WORKSPACE/apps/mobile/config.ts" config.ts
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund @react-native-async-storage/async-storage @supabase/supabase-js react-native-image-picker
+      - name: Build debug APK
+        working-directory: /tmp/PABMobile/android
+        run: ./gradlew assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pab-android-debug
+          path: /tmp/PABMobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: /tmp/PABMobile/android/app/build/outputs/apk/debug/app-debug.apk
+          generate_release_notes: true
