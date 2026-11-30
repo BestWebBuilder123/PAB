@@ -4,12 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'apps/mobile/**'
-      - '.github/workflows/android-apk.yml'
-  push:
-    tags:
-      - 'v*'
+    tags: ['v*']
 
 permissions:
   contents: write
@@ -29,7 +24,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools,platforms;android-35,build-tools;35.0.0'
       - name: Generate bare React Native Android project
         run: npx --yes @react-native-community/cli@latest init PABMobile --version 0.88.1 --directory /tmp/PABMobile --skip-install --pm npm
       - name: Add PAB app source and native dependencies
