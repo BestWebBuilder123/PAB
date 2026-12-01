@@ -44,6 +44,43 @@ jobs:
           path: /tmp/PABMobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch release APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            APK=/tmp/PABMobile/android/app/build/outputs/apk/release/app-release.apk
+            APP_ID="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
+            test -n "$APP_ID"
+            adb install "$APK"
+            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell uiautomator dump /sdcard/pab-window.xml >/dev/null
+            adb exec-out cat /sdcard/pab-window.xml > /tmp/pab-window.xml
+            if grep -q "Unable to load script" /tmp/pab-window.xml; then
+              echo "The emulator displayed the React Native bundle loading error."
+              adb logcat -d -v brief > /tmp/pab-logcat.txt
+              tail -n 250 /tmp/pab-logcat.txt
+              exit 1
+            fi
+            if ! grep -q "Build something" /tmp/pab-window.xml; then
+              echo "The PAB home screen did not appear in the emulator."
+              adb logcat -d -v brief > /tmp/pab-logcat.txt
+              tail -n 250 /tmp/pab-logcat.txt
+              cat /tmp/pab-window.xml
+              exit 1
+            fi
+            echo "Verified: PAB home screen appeared on Android emulator."
       - name: Publish APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
