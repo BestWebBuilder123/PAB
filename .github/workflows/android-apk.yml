@@ -60,7 +60,8 @@ jobs:
           disable-animations: true
           script: |
             APK=/tmp/PABMobile/android/app/build/outputs/apk/release/app-release.apk
-            APP_ID="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
+            META=/tmp/PABMobile/android/app/build/outputs/apk/release/output-metadata.json
+            APP_ID="$(jq -r .applicationId "$META")"
             test -n "$APP_ID"
             adb install "$APK"
             adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
