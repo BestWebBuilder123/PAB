@@ -17,6 +17,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test PAB Motion editing engine
+        working-directory: video-editor
+        run: npm test
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -33,7 +36,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/apps/mobile/App.tsx" App.tsx
           cp "$GITHUB_WORKSPACE/apps/mobile/config.ts" config.ts
           npm install --no-audit --no-fund
-          npm install --no-audit --no-fund @react-native-async-storage/async-storage @supabase/supabase-js react-native-image-picker react-native-url-polyfill
+          npm install --no-audit --no-fund @react-native-async-storage/async-storage @supabase/supabase-js react-native-image-picker react-native-url-polyfill react-native-webview
       - name: Build standalone release APK (bundle JavaScript)
         working-directory: /tmp/PABMobile/android
         run: ./gradlew --no-daemon assembleRelease
@@ -74,7 +77,7 @@ jobs:
               tail -n 250 /tmp/pab-logcat.txt
               exit 1
             fi
-            if ! grep -q "Build something" /tmp/pab-window.xml; then
+            if ! grep -q "Your ideas." /tmp/pab-window.xml; then
               echo "The PAB home screen did not appear in the emulator."
               adb logcat -d -v brief > /tmp/pab-logcat.txt
               tail -n 250 /tmp/pab-logcat.txt
