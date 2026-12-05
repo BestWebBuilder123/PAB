@@ -1077,6 +1077,11 @@ async function exportProjectFile() {
 }
 
 function bindEvents() {
+  $("dockMedia").addEventListener("click", openImport);
+  $("dockText").addEventListener("click", addTextLayer);
+  for (const id of ["dock3d","dockSolid","dockAdjustment","dockNull","dockShape","dockVector"]) {
+    $(id).addEventListener("click", () => toast("This layer type is not implemented in this build yet.", true));
+  }
   $("newProjectBtn").addEventListener("click", () => startNewProject().catch(error => toast(error.message, true)));
   $("homeImportBtn").addEventListener("click", openImport);
   $("addMediaBtn").addEventListener("click", openImport);
