@@ -51,6 +51,22 @@ export function createClip(asset, trackId, start = 0) {
   };
 }
 
+export function createTextClip(trackId, start = 0, content = "Your text") {
+  const clip = createClip({ id: makeId("text-asset"), name: "Text layer", type: "text", duration: 4 }, trackId, start);
+  clip.text = {
+    content,
+    fontFamily: "Arial, sans-serif",
+    fontSize: 96,
+    fontWeight: 700,
+    fill: "#ffffff",
+    stroke: "#10131b",
+    strokeWidth: 0,
+    shadowBlur: 0,
+    align: "center"
+  };
+  return clip;
+}
+
 export function projectDuration(project) {
   return project.clips.reduce((end, clip) => Math.max(end, clip.start + clip.duration), 0);
 }
