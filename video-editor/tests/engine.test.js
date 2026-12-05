@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createProject, createTrack, createClip, splitClip, trimClip, moveClip, setKeyframe, animatedValue, propertyAt, activeClipsAt, addEffect } from "../src/engine.js";
 import { validatePlugin, EFFECTS, filterForEffects } from "../src/effects.js";
+import { setEffectKeyframe } from "../src/engine.js";
 
 function fixture() {
   const project = createProject("Test");
@@ -63,4 +64,12 @@ test("plugin importer accepts bounded declarative effects only", () => {
   const plugin = validatePlugin({ id: "studio.glow", name: "Studio Glow", version: "1.0.0", apiVersion: 1, effect: { type: "blur", parameters: { amount: 4 } } });
   assert.equal(plugin.effect.defaults.amount, 4);
   assert.throws(() => validatePlugin({ id: "unsafe", name: "Unsafe", apiVersion: 1, effect: { type: "script", parameters: {} } }));
+});
+
+test("effect parameters can be animated on a clip", () => {
+  const { clip } = fixture();
+  const blur = addEffect(clip, EFFECTS.find(item => item.type === "blur"));
+  setEffectKeyframe(blur, "amount", 0, 0);
+  setEffectKeyframe(blur, "amount", 4, 12);
+  assert.equal(filterForEffects(clip.effects, 2), "blur(6px)");
 });
