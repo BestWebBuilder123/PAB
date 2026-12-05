@@ -1,9 +1,10 @@
-name: Deploy PAB web preview
+name: Deploy PAB web workspace
 on:
   push:
     branches: [main]
     paths:
       - 'index.html'
+      - 'video-editor/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
