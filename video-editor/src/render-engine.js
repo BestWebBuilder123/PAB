@@ -41,7 +41,7 @@ export class CompositionRenderer {
         ctx.textAlign = style.align || "center";
         ctx.textBaseline = "middle";
         ctx.lineJoin = "round";
-        const lines = String(style.content || "").split("\n");
+        const lines = String(style.content || "").split("\\n");
         const lineHeight = Math.max(1, (Number(style.fontSize) || 96) * scale * 1.18);
         const firstY = -((lines.length - 1) * lineHeight) / 2;
         if (Number(style.shadowBlur) > 0) {
