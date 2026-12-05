@@ -185,10 +185,24 @@ export function addEffect(clip, effectDefinition) {
     type: effectDefinition.type,
     name: effectDefinition.name,
     enabled: true,
-    parameters: { ...effectDefinition.defaults }
+    parameters: { ...effectDefinition.defaults },
+    keyframes: {}
   };
   clip.effects.push(effect);
   return effect;
+}
+
+
+export function setEffectKeyframe(effect, property, clipLocalTime, value, easing = "linear") {
+  if (!effect.keyframes) effect.keyframes = {};
+  if (!effect.keyframes[property]) effect.keyframes[property] = [];
+  const frames = effect.keyframes[property];
+  const existing = frames.findIndex(frame => Math.abs(frame.time - clipLocalTime) < 0.0001);
+  const frame = { time: Math.max(0, clipLocalTime), value: Number(value), easing };
+  if (existing >= 0) frames[existing] = frame;
+  else frames.push(frame);
+  frames.sort((a, b) => a.time - b.time);
+  return frame;
 }
 
 export function cloneProject(project) {
