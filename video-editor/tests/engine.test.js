@@ -40,7 +40,7 @@ test("keyframes interpolate linear and eased values", () => {
   const { clip } = fixture();
   setKeyframe(clip, "opacity", 2, 0);
   setKeyframe(clip, "opacity", 6, 1);
-  assert.equal(propertyAt(clip, "opacity", 6), 0.5);
+  assert.equal(propertyAt(clip, "opacity", 4), 0.5);
   assert.equal(animatedValue([{ time: 0, value: 0, easing: "ease-in" }, { time: 2, value: 1 }], 1, 0), 0.25);
 });
 
