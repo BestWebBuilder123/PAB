@@ -1,6 +1,6 @@
 import {
   createProject, createTrack, createClip, projectDuration, splitClip, trimClip,
-  moveClip, duplicateClip, removeClip, setKeyframe, propertyAt, addEffect, cloneProject, makeId
+  moveClip, duplicateClip, removeClip, setKeyframe, setEffectKeyframe, propertyAt, addEffect, cloneProject, makeId
 } from "./engine.js";
 import { ProjectStore } from "./storage.js";
 import { CompositionRenderer, createMediaElement, formatTime, formatShortTime } from "./render-engine.js";
@@ -716,13 +716,27 @@ function renderInspector() {
         const labelLine = document.createElement("label");
         const caption = document.createElement("span"); caption.textContent = control.label;
         const value = document.createElement("span"); value.textContent = Number(effect.parameters[control.key]).toFixed(control.step < 1 ? 1 : 0) + control.unit;
-        labelLine.append(caption, value);
+        const key = document.createElement("button");
+        key.className = "key-button" + ((effect.keyframes?.[control.key] || []).some(frame => Math.abs(frame.time - (state.playhead - clip.start)) < 0.04) ? " keyed" : "");
+        key.textContent = "◇";
+        key.title = "Keyframe this effect parameter";
+        key.addEventListener("click", () => {
+          remember();
+          setEffectKeyframe(effect, control.key, state.playhead - clip.start, Number(input.value));
+          renderInspector(); renderFrame(); scheduleSave();
+          toast("Effect keyframe added");
+        });
+        labelLine.append(caption, value, key);
         const input = document.createElement("input");
         input.type = "range"; input.min = control.min; input.max = control.max; input.step = control.step; input.value = effect.parameters[control.key];
         input.addEventListener("pointerdown", remember);
+        input.addEventListener("pointerdown", remember);
         input.addEventListener("input", () => {
-          effect.parameters[control.key] = Number(input.value);
-          value.textContent = Number(input.value).toFixed(control.step < 1 ? 1 : 0) + control.unit;
+          const numeric = Number(input.value);
+          const frames = effect.keyframes?.[control.key] || [];
+          if (frames.length) setEffectKeyframe(effect, control.key, state.playhead - clip.start, numeric);
+          else effect.parameters[control.key] = numeric;
+          value.textContent = numeric.toFixed(control.step < 1 ? 1 : 0) + control.unit;
           renderFrame(); scheduleSave();
         });
         line.append(labelLine, input);
