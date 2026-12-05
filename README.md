@@ -11,6 +11,20 @@ The root `index.html` is the deployed single-file web workspace. It includes:
 - Create/join session flow
 - Cloud file sync through Supabase when connected
 
+## PAB Motion video editor
+
+The repository also includes **PAB Motion**, a mobile-first browser video editor at `/video-editor/`.
+
+- Import video, image and audio into local projects.
+- Arrange clips on multiple tracks, move and trim clips, split, duplicate and delete.
+- Keyframe clip transforms and effect parameters.
+- Apply live canvas filters and export through browser MediaRecorder when supported.
+- Projects and imported media are stored in local IndexedDB on the device.
+
+The Android companion opens PAB Motion inside a native WebView. The editor is a separate app experience, so the existing coding workspace and Supabase shared-session flow remain intact.
+
+See [video-editor/README.md](video-editor/README.md) for current capabilities, compatibility limits, and planned next phases. After Pages is enabled and the deployment succeeds, the editor is available at `https://bestwebbuilder123.github.io/PAB/video-editor/`.
+
 ## Android companion
 
 The Android app is **bare React Native CLI — not Expo**.
