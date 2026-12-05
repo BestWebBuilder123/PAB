@@ -603,6 +603,7 @@ function pausePlayback() {
 
 function renderInspector() {
   const clip = selectedClip();
+  $("editorView").classList.toggle("has-selection", Boolean(clip));
   const container = $("inspectorContent");
   container.replaceChildren();
   if (!clip) {
