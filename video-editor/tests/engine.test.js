@@ -97,12 +97,11 @@ test("trimming a clip start shifts keyframes without changing current animation 
 
 test("text clips are regular timeline layers with persisted formatting", () => {
   const { project, track } = fixture();
-  const text = createTextClip(track.id, 3, "Hello\\nMotion");
+  const text = createTextClip(track.id, 3, "Hello\nMotion");
   project.clips.push(text);
   assert.equal(text.type, "text");
   assert.equal(text.start, 3);
   assert.equal(text.duration, 4);
-  assert.equal(text.text.content, "Hello
-Motion");
+  assert.equal(text.text.content, "Hello\nMotion");
   assert.equal(projectDuration(project), 14);
 });
