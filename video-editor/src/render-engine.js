@@ -48,7 +48,7 @@ export class CompositionRenderer {
       ctx.translate(width / 2 + transform.x * (width / project.settings.width), height / 2 + transform.y * (height / project.settings.height));
       ctx.rotate(transform.rotation * Math.PI / 180);
       ctx.globalAlpha = transform.opacity;
-      ctx.filter = filterForEffects(clip.effects);
+      ctx.filter = filterForEffects(clip.effects, time - clip.start);
       ctx.drawImage(source, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
       ctx.restore();
     }
