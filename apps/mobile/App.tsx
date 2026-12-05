@@ -28,6 +28,7 @@ export default function App() {
   const [photo, setPhoto] = useState<Asset | null>(null);
   const [showVideoEditor, setShowVideoEditor] = useState(false);
   const [editorFailed, setEditorFailed] = useState(false);
+  const [editorErrorMessage, setEditorErrorMessage] = useState('Check your connection and try again.');
   const connectionLabel = useMemo(() => configured ? 'CLOUD READY' : 'DEMO BUILD', []);
 
   const choosePhoto = async () => {
@@ -77,7 +78,7 @@ export default function App() {
   if (showVideoEditor) {
     return (
       <SafeAreaView style={styles.editorSafe}>
-        <StatusBar barStyle="light-content" backgroundColor="#0b0d12" />
+        <StatusBar barStyle="light-content" backgroundColor="#0b0d12" translucent={false} />
         <View style={styles.editorHeader}>
           <TouchableOpacity onPress={() => setShowVideoEditor(false)} style={styles.editorBack} activeOpacity={0.8}>
             <Text style={styles.editorBackText}>‹</Text>
@@ -93,7 +94,7 @@ export default function App() {
         {editorFailed ? (
           <View style={styles.editorError}>
             <Text style={styles.editorErrorTitle}>Could not load PAB Motion</Text>
-            <Text style={styles.editorErrorCopy}>Check your connection and try again.</Text>
+            <Text style={styles.editorErrorCopy}>{editorErrorMessage}</Text>
             <TouchableOpacity style={styles.retryButton} onPress={() => {setEditorFailed(false);}}>
               <Text style={styles.retryText}>Retry</Text>
             </TouchableOpacity>
@@ -109,9 +110,9 @@ export default function App() {
             mediaPlaybackRequiresUserAction={false}
             setSupportMultipleWindows={false}
             originWhitelist={['https://*']}
-            onError={() => setEditorFailed(true)}
+            onError={event => {setEditorErrorMessage(event.nativeEvent.description || 'The editor website could not be reached.');setEditorFailed(true);}}
             onHttpError={event => {
-              if (event.nativeEvent.statusCode >= 400) setEditorFailed(true);
+              if (event.nativeEvent.statusCode >= 400) {setEditorErrorMessage(`The editor website returned HTTP ${event.nativeEvent.statusCode}.`);setEditorFailed(true);}
             }}
             style={styles.editorWebView}
           />
@@ -157,7 +158,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safe:{flex:1,backgroundColor:'#0b0e16'},content:{padding:22,paddingTop:24,paddingBottom:34},
+  safe:{flex:1,paddingTop:StatusBar.currentHeight || 24,backgroundColor:'#0b0e16'},content:{padding:22,paddingTop:24,paddingBottom:34},
   header:{flexDirection:'row',alignItems:'center',gap:11},logo:{width:43,height:43,borderRadius:14,backgroundColor:'#806ce9',alignItems:'center',justifyContent:'center'},logoText:{fontSize:18,fontWeight:'900',color:'#fff'},brand:{fontSize:22,fontWeight:'900',letterSpacing:-1,color:'#f5f5fa'},dot:{color:'#a795ff'},subtitle:{fontSize:8,letterSpacing:1.5,color:'#858a9a',marginTop:2},
   status:{marginLeft:'auto',flexDirection:'row',alignItems:'center',gap:6},statusDot:{width:6,height:6,borderRadius:4,backgroundColor:'#75d6aa'},statusText:{fontSize:8,color:'#9aa4b6',letterSpacing:1},
   hero:{marginTop:38,marginBottom:23},eyebrow:{fontSize:9,fontWeight:'800',letterSpacing:1.7,color:'#a997ff'},title:{fontSize:32,lineHeight:38,fontWeight:'900',letterSpacing:-1.4,color:'#f6f6fb',marginTop:12},accent:{color:'#a18eff'},description:{fontSize:13,lineHeight:21,color:'#9da2b0',marginTop:10,maxWidth:330},
@@ -167,5 +168,5 @@ const styles = StyleSheet.create({
   secondary:{marginTop:12,minHeight:70,borderRadius:15,backgroundColor:'#191e2a',borderWidth:1,borderColor:'#30384b',paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:13},photoIcon:{width:28,fontSize:23,color:'#b6a8ff',textAlign:'center'},secondaryTitle:{fontSize:13,color:'#eeeef5',fontWeight:'700'},
   previewCard:{marginTop:12,padding:10,borderRadius:14,backgroundColor:'#171b27',borderWidth:1,borderColor:'#30384b'},preview:{width:'100%',height:190,borderRadius:9,resizeMode:'cover'},
   linkButton:{marginTop:17,alignItems:'center',padding:13},linkText:{color:'#b5a8ff',fontWeight:'700',fontSize:13},note:{marginTop:9,color:'#70798b',fontSize:10,lineHeight:16,textAlign:'center'},
-  editorSafe:{flex:1,backgroundColor:'#0b0d12'},editorHeader:{height:52,paddingHorizontal:12,backgroundColor:'#11151e',borderBottomWidth:1,borderBottomColor:'#2c3341',flexDirection:'row',alignItems:'center',gap:10},editorBack:{height:32,width:32,borderRadius:9,backgroundColor:'#1b2130',alignItems:'center',justifyContent:'center'},editorBackText:{color:'#e8e9f3',fontSize:27,lineHeight:29,marginTop:-3},editorTitleWrap:{flex:1},editorTitle:{color:'#f5f6fc',fontSize:13,fontWeight:'900',letterSpacing:.5},editorTitleAccent:{color:'#a998ff',fontSize:10,letterSpacing:1.3},editorSubtitle:{color:'#8791a3',fontSize:8,letterSpacing:1.3,marginTop:2},openBrowserButton:{paddingHorizontal:10,paddingVertical:7,borderRadius:7,borderWidth:1,borderColor:'#3b4355'},openBrowserText:{color:'#c8bfff',fontSize:9,fontWeight:'700'},editorWebView:{flex:1,backgroundColor:'#0b0d12'},editorError:{flex:1,alignItems:'center',justifyContent:'center',padding:24},editorErrorTitle:{color:'#f0f1f6',fontWeight:'800',fontSize:16},editorErrorCopy:{color:'#9ba4b5',fontSize:12,marginTop:7},retryButton:{marginTop:18,backgroundColor:'#7965e8',paddingHorizontal:18,paddingVertical:10,borderRadius:8},retryText:{color:'#fff',fontWeight:'800',fontSize:11}
+  editorSafe:{flex:1,paddingTop:StatusBar.currentHeight || 24,backgroundColor:'#0b0d12'},editorHeader:{height:52,paddingHorizontal:12,backgroundColor:'#11151e',borderBottomWidth:1,borderBottomColor:'#2c3341',flexDirection:'row',alignItems:'center',gap:10},editorBack:{height:32,width:32,borderRadius:9,backgroundColor:'#1b2130',alignItems:'center',justifyContent:'center'},editorBackText:{color:'#e8e9f3',fontSize:27,lineHeight:29,marginTop:-3},editorTitleWrap:{flex:1},editorTitle:{color:'#f5f6fc',fontSize:13,fontWeight:'900',letterSpacing:.5},editorTitleAccent:{color:'#a998ff',fontSize:10,letterSpacing:1.3},editorSubtitle:{color:'#8791a3',fontSize:8,letterSpacing:1.3,marginTop:2},openBrowserButton:{paddingHorizontal:10,paddingVertical:7,borderRadius:7,borderWidth:1,borderColor:'#3b4355'},openBrowserText:{color:'#c8bfff',fontSize:9,fontWeight:'700'},editorWebView:{flex:1,backgroundColor:'#0b0d12'},editorError:{flex:1,alignItems:'center',justifyContent:'center',padding:24},editorErrorTitle:{color:'#f0f1f6',fontWeight:'800',fontSize:16},editorErrorCopy:{color:'#9ba4b5',fontSize:12,marginTop:7},retryButton:{marginTop:18,backgroundColor:'#7965e8',paddingHorizontal:18,paddingVertical:10,borderRadius:8},retryText:{color:'#fff',fontWeight:'800',fontSize:11}
 });
