@@ -1,5 +1,5 @@
 import {
-  createProject, createTrack, createClip, projectDuration, splitClip, trimClip,
+  createProject, createTrack, createClip, createTextClip, projectDuration, splitClip, trimClip,
   moveClip, duplicateClip, removeClip, setKeyframe, setEffectKeyframe, propertyAt, addEffect, cloneProject, makeId
 } from "./engine.js";
 import { ProjectStore } from "./storage.js";
@@ -619,6 +619,73 @@ function renderInspector() {
     ["scaleX", "Scale X", 0.1, 4, 0.01], ["scaleY", "Scale Y", 0.1, 4, 0.01],
     ["rotation", "Rotation", -180, 180, 1], ["opacity", "Opacity", 0, 1, 0.01]
   ];
+  if (clip.type === "text") {
+    const textSection = document.createElement("section");
+    textSection.className = "inspector-section";
+    const textTitle = document.createElement("h3");
+    textTitle.className = "inspector-section-title";
+    textTitle.textContent = "TEXT CONTENT";
+    const content = document.createElement("textarea");
+    content.className = "inspector-textarea";
+    content.value = clip.text?.content || "";
+    content.rows = 3;
+    content.maxLength = 500;
+    content.addEventListener("focus", remember);
+    content.addEventListener("input", () => { clip.text.content = content.value; renderFrame(); scheduleSave(); });
+    textSection.append(textTitle, content);
+
+    const styleGrid = document.createElement("div");
+    styleGrid.className = "text-style-grid";
+    const colorLabel = document.createElement("label");
+    colorLabel.textContent = "Fill";
+    const fill = document.createElement("input");
+    fill.type = "color";
+    fill.value = clip.text?.fill || "#ffffff";
+    fill.addEventListener("focus", remember);
+    fill.addEventListener("input", () => { clip.text.fill = fill.value; renderFrame(); scheduleSave(); });
+    colorLabel.append(fill);
+
+    const strokeLabel = document.createElement("label");
+    strokeLabel.textContent = "Stroke";
+    const stroke = document.createElement("input");
+    stroke.type = "color";
+    stroke.value = clip.text?.stroke || "#10131b";
+    stroke.addEventListener("focus", remember);
+    stroke.addEventListener("input", () => { clip.text.stroke = stroke.value; renderFrame(); scheduleSave(); });
+    strokeLabel.append(stroke);
+
+    const fontSelect = document.createElement("select");
+    fontSelect.className = "inspector-select";
+    [["Arial, sans-serif","Arial"],["Georgia, serif","Georgia"],["Impact, sans-serif","Impact"],["'Courier New', monospace","Courier New"]].forEach(([value,label]) => {
+      const option = document.createElement("option"); option.value = value; option.textContent = label; fontSelect.append(option);
+    });
+    fontSelect.value = clip.text?.fontFamily || "Arial, sans-serif";
+    fontSelect.addEventListener("change", () => { remember(); clip.text.fontFamily = fontSelect.value; renderFrame(); scheduleSave(); });
+    const alignSelect = document.createElement("select");
+    alignSelect.className = "inspector-select";
+    [["left","Left"],["center","Center"],["right","Right"]].forEach(([value,label]) => {
+      const option = document.createElement("option"); option.value = value; option.textContent = label; alignSelect.append(option);
+    });
+    alignSelect.value = clip.text?.align || "center";
+    alignSelect.addEventListener("change", () => { remember(); clip.text.align = alignSelect.value; renderFrame(); scheduleSave(); });
+    styleGrid.append(colorLabel, strokeLabel, fontSelect, alignSelect);
+    textSection.append(styleGrid);
+    const fontRow = document.createElement("div");
+    fontRow.className = "property-row";
+    const fontLabel = document.createElement("label"); fontLabel.textContent = "Font size";
+    const fontSize = document.createElement("input");
+    fontSize.type = "range"; fontSize.min = "12"; fontSize.max = "260"; fontSize.value = clip.text?.fontSize || 96;
+    const fontValue = document.createElement("input");
+    fontValue.type = "number"; fontValue.min = "12"; fontValue.max = "260"; fontValue.value = fontSize.value;
+    const updateFontSize = value => { const n = Math.max(12, Math.min(260, Number(value) || 96)); clip.text.fontSize = n; fontSize.value = String(n); fontValue.value = String(n); renderFrame(); scheduleSave(); };
+    fontSize.addEventListener("pointerdown", remember);
+    fontSize.addEventListener("input", () => { updateFontSize(fontSize.value); });
+    fontValue.addEventListener("focus", remember);
+    fontValue.addEventListener("change", () => { updateFontSize(fontValue.value); });
+    fontRow.append(fontLabel, fontSize, fontValue);
+    textSection.append(fontRow);
+    container.append(textSection);
+  }
   const transformSection = document.createElement("section");
   transformSection.className = "inspector-section";
   const title = document.createElement("h3");
@@ -800,6 +867,23 @@ async function installPluginFile(file) {
   } catch (error) {
     toast("Plugin rejected: " + error.message, true);
   }
+}
+
+function addTextLayer() {
+  if (!state.project) return;
+  remember();
+  let track = state.project.tracks.find(item => item.type === "video" && !item.locked);
+  if (!track) {
+    track = createTrack("video", "V" + (state.project.tracks.length + 1));
+    state.project.tracks.unshift(track);
+  }
+  const clip = createTextClip(track.id, snapTime(state.playhead), "Your text");
+  state.project.clips.push(clip);
+  state.selectedClipId = clip.id;
+  renderAll();
+  renderFrame();
+  scheduleSave();
+  toast("Text layer added");
 }
 
 function updateTrackCount() {
@@ -1020,6 +1104,7 @@ function bindEvents() {
   $("duplicateBtn").addEventListener("click", duplicateSelected);
   $("deleteBtn").addEventListener("click", deleteSelected);
   $("addTrackBtn").addEventListener("click", updateTrackCount);
+  $("addTextBtn").addEventListener("click", addTextLayer);
   $("zoomRange").addEventListener("input", event => {
     state.zoom = Number(event.target.value);
     renderTimeline();
