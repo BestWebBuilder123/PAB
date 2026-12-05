@@ -1,64 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0d13">
-<title>PAB — Project Workspace</title>
-<style>
-:root{color-scheme:dark;--bg:#0b0d13;--panel:#131722;--panel2:#191f2d;--line:#293246;--muted:#8993a7;--text:#edf0f8;--accent:#927bff;--green:#63d6a2;font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}.app{height:100vh;display:flex;flex-direction:column}.top{height:62px;flex:none;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:#10131c}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:-.6px}.mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(140deg,#9b8cff,#6655d9);color:white;font-size:13px}.dot{color:#a99bff}.status{font-size:10px;letter-spacing:1px;color:var(--muted);display:flex;align-items:center;gap:7px}.status i{width:7px;height:7px;border-radius:50%;background:var(--green)}.topright{margin-left:auto;display:flex;align-items:center;gap:8px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}.layout{min-height:0;flex:1;display:grid;grid-template-columns:245px minmax(0,1fr) minmax(310px,42%)}.side{background:#10131c;border-right:1px solid var(--line);padding:18px 13px;overflow:auto}.side h3{font-size:10px;color:var(--muted);letter-spacing:1.4px;margin:5px 9px 14px}.side p{font-size:12px;color:var(--muted);line-height:1.6;padding:0 9px}.file{width:100%;border:0;background:transparent;color:#aeb7c9;text-align:left;padding:10px;border-radius:8px;display:flex;gap:9px;align-items:center;cursor:pointer;font-size:12px}.file.active{background:#24213c;color:#dcd6ff}.file b{font-size:10px;color:#a999ff}.sessionbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:20px}.sessionbox label{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;margin-bottom:8px}.sessionbox input{width:100%;background:#0c1018;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);outline:none;margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px}.sessionbox button{width:100%;margin-top:6px}.work{min-width:0;display:flex;flex-direction:column;background:#0e1119}.toolbar{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}.filename{font-size:12px;color:#c6cde0;margin-right:auto}.save{font-size:10px;color:var(--muted)}.editors{min-height:0;flex:1;position:relative}.editor{position:absolute;inset:0;display:none}.editor.active{display:block}.cm-editor{height:100%;font-size:13px}.cm-scroller{overflow:auto}.preview{min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--line);background:#fff;color:#151923}.previewbar{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 13px;background:#10131c;border-bottom:1px solid var(--line);color:var(--text)}.previewbar strong{font-size:11px;margin-right:auto}.preview iframe{border:0;width:100%;height:100%;background:#fff}.previewbody{min-height:0;flex:1}.bottom{height:27px;flex:none;background:#6959d6;display:flex;align-items:center;padding:0 13px;color:white;font-size:10px;gap:16px}.bottom span:last-child{margin-left:auto}.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:20px;z-index:10}.modal.show{display:grid}.dialog{width:min(440px,100%);padding:22px;border:1px solid var(--line);border-radius:16px;background:#151a27;box-shadow:0 20px 80px #0009}.dialog h2{margin:0 0 8px;font-size:20px}.dialog p{color:var(--muted);font-size:12px;line-height:1.6}.code{font-size:27px;letter-spacing:5px;font-weight:900;color:#b5a8ff;padding:15px 0}.notice{color:#ffbd7c;font-size:11px;min-height:16px;margin-top:8px}.mobilefiles{display:none}
-@media(max-width:900px){.layout{grid-template-columns:190px minmax(0,1fr)}.preview{display:none}.side{padding:14px 9px}}
-@media(max-width:600px){.top{height:54px;padding:0 12px}.status{display:none}.layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.side{border:0;border-bottom:1px solid var(--line);padding:7px 10px;display:flex;align-items:center;gap:5px;overflow-x:auto}.side h3,.side p,.sessionbox{display:none}.file{width:auto;white-space:nowrap;padding:9px 11px}.file.active{background:#24213c}.work{min-height:0}.toolbar{height:44px;padding:0 10px}.topright .btn{padding:8px 9px}.btn{font-size:11px}.bottom{height:24px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta http-equiv="refresh" content="0;url=./video-editor/">
+  <title>PAB Motion</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d12;color:#f2f1fa;font:15px system-ui,sans-serif}
+    main{text-align:center;padding:28px}.mark{width:54px;height:54px;margin:0 auto 18px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(140deg,#a694ff,#6655cf);font-weight:900;font-size:24px}
+    p{color:#9aa3b5}a{color:#b7a7ff}
+  </style>
+  <script>window.location.replace('./video-editor/');</script>
 </head>
-<body>
-<div class="app">
-<header class="top"><div class="brand"><div class="mark">P</div><span>PAB<span class="dot">.</span></span></div><div class="status"><i></i><span id="connection">LOCAL WORKSPACE</span></div><div class="topright"><button class="btn" id="previewToggle">Preview</button><button class="btn primary" id="saveBtn">Save project</button></div></header>
-<div class="layout">
-<aside class="side"><h3>PROJECT FILES</h3><button class="file active" data-file="html"><b>HTML</b> index.html</button><button class="file" data-file="css"><b>CSS</b> style.css</button><button class="file" data-file="js"><b>JS</b> script.js</button><p>Changes are saved locally automatically. Create or join a session to sync files with another device.</p>
-<div class="sessionbox"><label>COLLABORATION SESSION</label><input id="sessionCode" maxlength="12" placeholder="SESSION CODE"><button class="btn primary" id="joinBtn">Join session</button><button class="btn" id="createBtn">Create new session</button><div class="notice" id="sessionNotice"></div></div></aside>
-<main class="work"><div class="toolbar"><span class="filename" id="filename">index.html</span><span class="save" id="saveState">Local draft</span><button class="btn" id="runBtn">Run ▶</button></div><div class="editors"><div class="editor active" id="editor-html"></div><div class="editor" id="editor-css"></div><div class="editor" id="editor-js"></div></div></main>
-<section class="preview" id="previewPane"><div class="previewbar"><strong>LIVE PREVIEW</strong><button class="btn" id="refreshBtn">Refresh ↻</button></div><div class="previewbody"><iframe id="frame" sandbox="allow-scripts"></iframe></div></section>
-</div><footer class="bottom"><span>PROJECT PAB</span><span id="language">HTML</span><span id="bottomStatus">Ready</span></footer>
-</div>
-<div class="modal" id="codeModal"><div class="dialog"><h2>Session created</h2><p>Use this one-time code on another device to join this workspace.</p><div class="code" id="createdCode"></div><button class="btn primary" id="copyCode">Copy code</button> <button class="btn" id="closeModal">Done</button><div class="notice" id="modalNotice"></div></div></div>
-<script type="module">
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-import {EditorView,basicSetup} from 'https://esm.sh/codemirror@6';
-import {html} from 'https://esm.sh/@codemirror/lang-html@6';
-import {css} from 'https://esm.sh/@codemirror/lang-css@6';
-import {javascript} from 'https://esm.sh/@codemirror/lang-javascript@6';
-import {oneDark} from 'https://esm.sh/@codemirror/theme-one-dark@6';
-const SUPABASE_URL='https://nvyookkankqhazmdkvuh.supabase.co';
-const SUPABASE_KEY='sb_publishable_Aym2o4717NdpByz8rPM3hw_26WteYJW';
-const db=createClient(SUPABASE_URL,SUPABASE_KEY);
-const defaults={
- html:'<!doctype html>\n<html>\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>My PAB Project</title>\n</head>\n<body>\n  <main class="card">\n    <h1>Hello from PAB!</h1>\n    <p>Edit this code and press Run.</p>\n    <button id="hello">Click me</button>\n  </main>\n</body>\n</html>',
- css:'body {\n  margin: 0;\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  background: #111827;\n  color: white;\n  font-family: system-ui, sans-serif;\n}\n.card {\n  padding: 2rem;\n  border-radius: 18px;\n  background: #202b40;\n  text-align: center;\n}\nbutton { padding: 10px 16px; border: 0; border-radius: 9px; cursor: pointer; }',
- js:"document.querySelector('#hello')?.addEventListener('click', () => {\n  alert('PAB is running!');\n});"
-};
-const editors={},$=id=>document.getElementById(id);
-let active='html',session=null,user=null,saveTimer=null,createdSessionCode='';
-const storageKey='pab.workspace.files.v1';
-function readLocal(){try{return {...defaults,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch{return {...defaults}}}
-let files=readLocal();
-function setStatus(text){$('saveState').textContent=text;$('bottomStatus').textContent=text}
-function persistLocal(){localStorage.setItem(storageKey,JSON.stringify(files))}
-function preview(){const doc=files.html.replace('</head>', '<style>'+files.css.replace(/<\/style/gi,'<\\/style')+'</style></head>').replace('</body>','<script>'+files.js.replace(/<\/script/gi,'<\\/script')+'<\/script></body>');$('frame').srcdoc=doc}
-function setActive(name){active=name;document.querySelectorAll('.file').forEach(b=>b.classList.toggle('active',b.dataset.file===name));document.querySelectorAll('.editor').forEach(e=>e.classList.toggle('active',e.id==='editor-'+name));$('filename').textContent={html:'index.html',css:'style.css',js:'script.js'}[name];$('language').textContent=name.toUpperCase();editors[name]?.focus()}
-function scheduleSave(){files[active]=editors[active].state.doc.toString();persistLocal();setStatus('Saving locally…');if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{if(session&&user){try{const path={html:'index.html',css:'style.css',js:'script.js'}[active];const {error}=await db.from('pab_files').upsert({session_id:session.id,path,language:active,content:files[active],updated_by:user.id},{onConflict:'session_id,path'});if(error)throw error;setStatus('Cloud saved')}catch(e){setStatus('Cloud save failed');console.error(e)}}else setStatus('Local draft')},650)}
-const extensions={html:html(),css:css(),js:javascript()};
-for(const name of ['html','css','js']){editors[name]=new EditorView({doc:files[name],extensions:[basicSetup,extensions[name],oneDark,EditorView.updateListener.of(update=>{if(update.docChanged)scheduleSave()})],parent:$('editor-'+name)})}
-function refreshPreview(){for(const n of ['html','css','js'])files[n]=editors[n].state.doc.toString();persistLocal();preview();setStatus(session?'Preview refreshed · cloud sync on':'Preview refreshed · local draft')}
-document.querySelectorAll('.file').forEach(b=>b.addEventListener('click',()=>setActive(b.dataset.file)));
-$('runBtn').onclick=refreshPreview;$('refreshBtn').onclick=refreshPreview;$('previewToggle').onclick=()=>{$('previewPane').style.display=$('previewPane').style.display==='none'?'flex':'none'};
-async function auth(){let {data,error}=await db.auth.getUser();if(!error&&data.user){user=data.user;return user}const result=await db.auth.signInAnonymously();if(result.error)throw result.error;user=result.data.user;return user}
-function showSession(s,code){session=s;createdSessionCode=code||'';$('connection').textContent='SESSION CONNECTED';$('sessionNotice').textContent='Connected: '+s.name;$('sessionCode').value=code||$('sessionCode').value;setStatus('Connected to cloud session');}
-async function createSession(){try{$('sessionNotice').textContent='Creating session…';await auth();const {data,error}=await db.functions.invoke('create-session',{body:{name:'PAB workspace'}});if(error)throw error;showSession(data,data.code);$('createdCode').textContent=data.code;$('codeModal').classList.add('show');await loadCloudFiles(data.id)}catch(e){$('sessionNotice').textContent=e.message||'Could not create session'}}
-async function joinSession(){try{const code=$('sessionCode').value.trim().toUpperCase();if(!code)throw new Error('Enter a session code first.');$('sessionNotice').textContent='Joining…';await auth();const {data,error}=await db.functions.invoke('join-session',{body:{code}});if(error)throw error;showSession(data,code);await loadCloudFiles(data.id)}catch(e){$('sessionNotice').textContent=e.message||'Could not join session'}}
-async function loadCloudFiles(id){const {data,error}=await db.from('pab_files').select('path,content').eq('session_id',id);if(error)throw error;if(data?.length){for(const row of data){const key=row.path==='index.html'?'html':row.path==='style.css'?'css':row.path==='script.js'?'js':null;if(key){files[key]=row.content;editors[key].dispatch({changes:{from:0,to:editors[key].state.doc.length,insert:row.content}})}}persistLocal();refreshPreview()}else{for(const key of ['html','css','js']){const path={html:'index.html',css:'style.css',js:'script.js'}[key];const {error:insertError}=await db.from('pab_files').insert({session_id:id,path,language:key,content:files[key],updated_by:user.id});if(insertError&&insertError.code!=='23505')throw insertError}}}
-$('createBtn').onclick=createSession;$('joinBtn').onclick=joinSession;$('saveBtn').onclick=async()=>{for(const name of ['html','css','js']){files[name]=editors[name].state.doc.toString()}persistLocal();if(session&&user){for(const name of ['html','css','js']){const path={html:'index.html',css:'style.css',js:'script.js'}[name];const {error}=await db.from('pab_files').upsert({session_id:session.id,path,language:name,content:files[name],updated_by:user.id},{onConflict:'session_id,path'});if(error){setStatus('Save failed');return}}setStatus('Project saved to cloud')}else setStatus('Project saved on this device')};
-$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(createdSessionCode);$('modalNotice').textContent='Code copied.'}catch{$('modalNotice').textContent='Select and copy the code above.'}};$('closeModal').onclick=()=>$('codeModal').classList.remove('show');
-preview();
-const params=new URLSearchParams(location.search);if(params.get('session')){$('sessionCode').value=params.get('session');joinSession()}
-</script>
-</body></html>
+<body><main><div class="mark">P</div><h1>PAB Motion</h1><p>Opening your video editor…</p><a href="./video-editor/">Open PAB Motion</a></main></body>
+</html>
