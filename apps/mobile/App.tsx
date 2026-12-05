@@ -111,7 +111,7 @@ export default function App() {
             originWhitelist={['https://*']}
             onError={() => setEditorFailed(true)}
             onHttpError={event => {
-              if (event.nativeEvent.statusCode >= 500) setEditorFailed(true);
+              if (event.nativeEvent.statusCode >= 400) setEditorFailed(true);
             }}
             style={styles.editorWebView}
           />
