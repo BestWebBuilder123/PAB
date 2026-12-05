@@ -45,7 +45,7 @@ export class CompositionRenderer {
       const drawWidth = sourceWidth * fitScale * transform.scaleX;
       const drawHeight = sourceHeight * fitScale * transform.scaleY;
       ctx.save();
-      ctx.translate(width / 2 + transform.x, height / 2 + transform.y);
+      ctx.translate(width / 2 + transform.x * (width / project.settings.width), height / 2 + transform.y * (height / project.settings.height));
       ctx.rotate(transform.rotation * Math.PI / 180);
       ctx.globalAlpha = transform.opacity;
       ctx.filter = filterForEffects(clip.effects);
