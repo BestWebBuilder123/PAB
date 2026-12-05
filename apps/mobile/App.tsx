@@ -26,7 +26,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState('');
   const [photo, setPhoto] = useState<Asset | null>(null);
-  const [showVideoEditor, setShowVideoEditor] = useState(false);
+  const [showVideoEditor, setShowVideoEditor] = useState(true);
   const [editorFailed, setEditorFailed] = useState(false);
   const [editorErrorMessage, setEditorErrorMessage] = useState('Check your connection and try again.');
   const connectionLabel = useMemo(() => configured ? 'CLOUD READY' : 'DEMO BUILD', []);
@@ -80,9 +80,7 @@ export default function App() {
       <SafeAreaView style={styles.editorSafe}>
         <StatusBar barStyle="light-content" backgroundColor="#0b0d12" translucent={false} />
         <View style={styles.editorHeader}>
-          <TouchableOpacity onPress={() => setShowVideoEditor(false)} style={styles.editorBack} activeOpacity={0.8}>
-            <Text style={styles.editorBackText}>‹</Text>
-          </TouchableOpacity>
+          
           <View style={styles.editorTitleWrap}>
             <Text style={styles.editorTitle}>PAB <Text style={styles.editorTitleAccent}>MOTION</Text></Text>
             <Text style={styles.editorSubtitle}>VIDEO EDITOR</Text>
