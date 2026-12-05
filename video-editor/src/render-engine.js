@@ -27,6 +27,40 @@ export class CompositionRenderer {
     const clips = activeClipsAt(project, time);
     for (const clip of clips) {
       if (clip.type === "audio") continue;
+      if (clip.type === "text") {
+        const transform = evaluateTransform(clip, time);
+        const style = clip.text || {};
+        const scale = height / project.settings.height;
+        ctx.save();
+        ctx.translate(width / 2 + transform.x * (width / project.settings.width), height / 2 + transform.y * scale);
+        ctx.rotate(transform.rotation * Math.PI / 180);
+        ctx.scale(transform.scaleX, transform.scaleY);
+        ctx.globalAlpha = transform.opacity;
+        ctx.filter = filterForEffects(clip.effects, time - clip.start);
+        ctx.font = String(style.fontWeight || 700) + " " + Math.max(1, (Number(style.fontSize) || 96) * scale) + "px " + (style.fontFamily || "Arial, sans-serif");
+        ctx.textAlign = style.align || "center";
+        ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        const lines = String(style.content || "").split("\n");
+        const lineHeight = Math.max(1, (Number(style.fontSize) || 96) * scale * 1.18);
+        const firstY = -((lines.length - 1) * lineHeight) / 2;
+        if (Number(style.shadowBlur) > 0) {
+          ctx.shadowColor = "rgba(0,0,0,.8)";
+          ctx.shadowBlur = Number(style.shadowBlur) * scale;
+        }
+        lines.forEach((line, index) => {
+          const y = firstY + index * lineHeight;
+          if (Number(style.strokeWidth) > 0) {
+            ctx.strokeStyle = style.stroke || "#10131b";
+            ctx.lineWidth = Number(style.strokeWidth) * scale;
+            ctx.strokeText(line, 0, y);
+          }
+          ctx.fillStyle = style.fill || "#ffffff";
+          ctx.fillText(line, 0, y);
+        });
+        ctx.restore();
+        continue;
+      }
       const asset = this.assets.get(clip.assetId);
       const source = asset?.element;
       if (!source) continue;
