@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>PAB Motion — Video Editor</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <section id="homeView" class="home-view">
+      <header class="home-topbar">
+        <a class="brand" href="../" aria-label="PAB home"><span class="brand-mark">P</span><span>PAB<span class="brand-accent">.</span></span></a>
+        <div class="topbar-meta"><span class="status-dot"></span> MOTION STUDIO <span class="version-tag">EARLY ACCESS</span></div>
+        <button class="icon-button" id="homeSettings" title="Editor information" aria-label="Editor information">i</button>
+      </header>
+      <main class="home-main">
+        <div class="home-kicker">A CREATIVE WORKSPACE FOR EVERY FRAME</div>
+        <h1>Make every frame<br><span>matter.</span></h1>
+        <p class="home-description">A mobile-first editing workspace with real layers, precise timing, keyframes and live effects.</p>
+        <div class="home-actions">
+          <button class="button button-primary" id="newProjectBtn"><span class="button-plus">＋</span> New project</button>
+          <button class="button button-secondary" id="homeImportBtn"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4"/></svg> Import media</button>
+        </div>
+        <section class="recent-section">
+          <div class="section-heading"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Recent projects</h2></div><span id="projectCount" class="count-label">0 PROJECTS</span></div>
+          <div id="projectGrid" class="project-grid"><div class="empty-projects"><div class="empty-icon">＋</div><strong>Your next edit starts here</strong><span>Create a project or import a clip to get started.</span></div></div>
+        </section>
+        <div class="home-footnote">Projects and imported media are stored locally on this device.</div>
+      </main>
+    </section>
+
+    <section id="editorView" class="editor-view hidden">
+      <header class="editor-topbar">
+        <button class="icon-button back-button" id="backHome" aria-label="Back to projects" title="Back to projects"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="editor-brand"><span class="mini-mark">P</span><span class="editor-brand-name">PAB <i>MOTION</i></span></div>
+        <div class="project-title-wrap"><input id="projectName" value="Untitled edit" aria-label="Project name" maxlength="60"><span id="saveIndicator">SAVED LOCALLY</span></div>
+        <div class="topbar-tools">
+          <button class="tool-button" id="undoBtn" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-1"/></svg></button>
+          <button class="tool-button" id="redoBtn" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h1"/></svg></button>
+          <button class="button button-export" id="exportBtn"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg><span>Export</span></button>
+        </div>
+      </header>
+
+      <main class="editor-main">
+        <section class="preview-column">
+          <div class="panel-topline"><span class="panel-title">COMPOSITION</span><div class="preview-options"><span id="previewResolution">1920 × 1080</span><button class="quality-chip" id="qualityBtn">DRAFT</button></div></div>
+          <div class="preview-stage">
+            <div class="preview-mat"><canvas id="previewCanvas" width="1280" height="720"></canvas><div id="previewEmpty" class="preview-empty"><div class="empty-play">▶</div><strong>Import media to begin</strong><span>Your composition preview will appear here</span></div></div>
+          </div>
+          <div class="transport-bar">
+            <div class="time-display"><strong id="currentTimeLabel">00:00:00:00</strong><span>/</span><span id="durationLabel">00:00:00:00</span></div>
+            <div class="transport-controls">
+              <button class="transport-button" id="jumpStartBtn" title="Go to start"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 6l-9 6 9 6z"/></svg></button>
+              <button class="play-button" id="playBtn" title="Play"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg></button>
+              <button class="transport-button" id="jumpEndBtn" title="Go to end"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 6l9 6-9 6z"/></svg></button>
+            </div>
+            <div class="transport-right"><span class="fps-readout" id="fpsReadout">30 FPS</span><button class="transport-button" id="fullscreenBtn" title="Full screen preview"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button></div>
+          </div>
+          <div class="workspace-tabs"><button class="workspace-tab active" data-panel="media">Media <span id="mediaCount">0</span></button><button class="workspace-tab" data-panel="effects">Effects</button><button class="workspace-tab" data-panel="plugins">Plugins</button><div class="workspace-tab-spacer"></div><button id="addMediaBtn" class="add-media-inline">＋ Add media</button></div>
+          <div class="asset-panel" id="assetPanel">
+            <div class="asset-toolbar"><span id="assetPanelTitle">PROJECT MEDIA</span><button id="panelImportBtn" class="text-action">Import files ＋</button></div>
+            <div id="assetList" class="asset-list"><span class="muted-help">Imported video, image and audio files will appear here.</span></div>
+          </div>
+        </section>
+
+        <aside class="inspector-column">
+          <div class="inspector-header"><span>INSPECTOR</span><span id="selectionType" class="selection-pill">NO SELECTION</span></div>
+          <div id="inspectorContent" class="inspector-content"><div class="inspector-empty"><div class="inspector-empty-icon">⌖</div><strong>Select a clip</strong><span>Clip controls, effects and animation settings will appear here.</span></div></div>
+        </aside>
+      </main>
+
+      <section class="timeline-section">
+        <div class="timeline-toolbar">
+          <div class="timeline-heading"><span class="timeline-icon">▤</span><strong>TIMELINE</strong><span id="timelineDuration">00:00</span></div>
+          <div class="timeline-actions">
+            <button class="mini-tool" id="splitBtn" title="Split at playhead">Split</button>
+            <button class="mini-tool" id="duplicateBtn" title="Duplicate selected clip">Duplicate</button>
+            <button class="mini-tool danger-tool" id="deleteBtn" title="Delete selected clip">Delete</button>
+            <span class="toolbar-divider"></span>
+            <button class="mini-tool" id="addTrackBtn">＋ Track</button>
+            <label class="zoom-control">− <input id="zoomRange" type="range" min="24" max="140" value="58" aria-label="Timeline zoom"> ＋</label>
+          </div>
+        </div>
+        <div class="timeline-viewport" id="timelineViewport">
+          <div class="timeline-content" id="timelineContent">
+            <div class="track-label-column" id="trackLabels"><div class="ruler-gutter"></div></div>
+            <div class="timeline-scroll-area" id="timelineScrollArea">
+              <div class="timeline-ruler" id="timelineRuler"></div>
+              <div class="tracks-area" id="tracksArea"></div>
+              <div class="playhead" id="playhead"><div class="playhead-head"></div><div class="playhead-line"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-footer"><span>SNAP <b id="snapState">ON</b></span><button id="snapToggle" class="footer-toggle active">●</button><span class="footer-hint">Drag clips to move · Drag edges to trim · Tap timeline to scrub</span><span id="timelineZoomLabel">58 PX/S</span></div>
+      </section>
+    </section>
+  </div>
+
+  <input id="mediaInput" type="file" accept="video/*,image/*,audio/*" multiple hidden>
+  <input id="pluginInput" type="file" accept=".pabfx,application/json,.json" hidden>
+  <input id="projectInput" type="file" accept=".pabproj,application/json,.json" hidden>
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <div id="exportDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="dialog">
+      <div class="dialog-top"><div><div class="section-kicker">RENDER QUEUE</div><h2 id="exportTitle">Export composition</h2></div><button class="icon-button" data-close="exportDialog" aria-label="Close">×</button></div>
+      <p class="dialog-copy">Render the current timeline into a downloadable video. Browser support determines the available container and codec.</p>
+      <div class="form-row"><label for="exportSize">Resolution</label><select id="exportSize"><option value="1280x720">1280 × 720 · HD</option><option value="1920x1080" selected>1920 × 1080 · Full HD</option><option value="854x480">854 × 480 · Draft</option></select></div>
+      <div class="form-row"><label for="exportFps">Frame rate</label><select id="exportFps"><option>24</option><option selected>30</option><option>60</option></select></div>
+      <div class="export-note" id="exportFormatNote">Checking browser recording support…</div>
+      <div class="export-progress-wrap hidden" id="exportProgressWrap"><div class="progress-track"><div id="exportProgressBar"></div></div><span id="exportProgressText">Preparing…</span></div>
+      <div class="dialog-actions"><button class="button button-secondary" data-close="exportDialog">Cancel</button><button class="button button-primary" id="startExportBtn">Start export</button></div>
+    </div>
+  </div>
+
+  <div id="infoDialog" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="dialog"><div class="dialog-top"><h2>PAB Motion</h2><button class="icon-button" data-close="infoDialog">×</button></div><p class="dialog-copy">This first release is a browser-based editing engine embedded in the PAB Android shell. It currently supports local media, multitrack placement, trimming, splitting, transform keyframes, built-in canvas effects and WebM recording on compatible browsers.</p><p class="dialog-copy warning-copy">After Effects .ffx files and native Adobe plugins are not executable here. The plugin importer accepts validated declarative PAB effect packages, not arbitrary code.</p><div class="dialog-actions"><button class="button button-primary" data-close="infoDialog">Got it</button></div></div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
