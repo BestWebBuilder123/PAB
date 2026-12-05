@@ -17,9 +17,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test PAB Motion editing engine
+      - name: Validate and test PAB Motion engine
         working-directory: video-editor
-        run: npm test
+        run: |
+          node --check src/app.js
+          node --check src/engine.js
+          node --check src/animation.js
+          node --check src/effects.js
+          node --check src/render-engine.js
+          node --check src/storage.js
+          npm test
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
