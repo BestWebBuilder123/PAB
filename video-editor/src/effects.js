@@ -8,7 +8,7 @@ export const EFFECTS = [
   { type: "sepia", name: "Sepia", category: "Stylize", defaults: { amount: 100 }, controls: [{ key: "amount", label: "Amount", min: 0, max: 100, step: 1, unit: "%" }] }
 ];
 
-function animatedEffectParameter(effect, key, time) {
+export function effectParameterAt(effect, key, time) {
   const fallback = Number(effect.parameters?.[key] ?? 0);
   const frames = effect.keyframes?.[key] || [];
   if (!frames.length) return fallback;
@@ -33,7 +33,7 @@ export function filterForEffects(effects = [], time = 0) {
   const parts = [];
   for (const effect of effects) {
     if (!effect.enabled) continue;
-    const amount = animatedEffectParameter(effect, "amount", time);
+    const amount = effectParameterAt(effect, "amount", time);
     if (effect.type === "blur" && amount > 0) parts.push("blur(" + amount + "px)");
     if (effect.type === "brightness") parts.push("brightness(" + amount + "%)");
     if (effect.type === "contrast") parts.push("contrast(" + amount + "%)");
