@@ -8,11 +8,32 @@ export const EFFECTS = [
   { type: "sepia", name: "Sepia", category: "Stylize", defaults: { amount: 100 }, controls: [{ key: "amount", label: "Amount", min: 0, max: 100, step: 1, unit: "%" }] }
 ];
 
-export function filterForEffects(effects = []) {
+function animatedEffectParameter(effect, key, time) {
+  const fallback = Number(effect.parameters?.[key] ?? 0);
+  const frames = effect.keyframes?.[key] || [];
+  if (!frames.length) return fallback;
+  const ordered = frames.slice().sort((a, b) => a.time - b.time);
+  if (time <= ordered[0].time) return ordered[0].value;
+  if (time >= ordered[ordered.length - 1].time) return ordered[ordered.length - 1].value;
+  for (let i = 1; i < ordered.length; i++) {
+    if (time <= ordered[i].time) {
+      const left = ordered[i - 1], right = ordered[i];
+      const amount = (time - left.time) / Math.max(0.000001, right.time - left.time);
+      let t = amount;
+      if (left.easing === "ease-in") t *= t;
+      else if (left.easing === "ease-out") t = 1 - (1 - t) * (1 - t);
+      else if (left.easing === "ease-in-out") t = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      return left.value + (right.value - left.value) * t;
+    }
+  }
+  return fallback;
+}
+
+export function filterForEffects(effects = [], time = 0) {
   const parts = [];
   for (const effect of effects) {
     if (!effect.enabled) continue;
-    const amount = Number(effect.parameters?.amount ?? 0);
+    const amount = animatedEffectParameter(effect, "amount", time);
     if (effect.type === "blur" && amount > 0) parts.push("blur(" + amount + "px)");
     if (effect.type === "brightness") parts.push("brightness(" + amount + "%)");
     if (effect.type === "contrast") parts.push("contrast(" + amount + "%)");
