@@ -4,7 +4,7 @@ import {
 } from "./engine.js";
 import { ProjectStore } from "./storage.js";
 import { CompositionRenderer, createMediaElement, formatTime, formatShortTime } from "./render-engine.js";
-import { EFFECTS, validatePlugin } from "./effects.js";
+import { EFFECTS, validatePlugin, effectParameterAt } from "./effects.js";
 import { evaluateTransform } from "./animation.js";
 
 const $ = id => document.getElementById(id);
@@ -499,6 +499,7 @@ function updatePlayheadPosition() {
 function setPlayhead(time, updateMedia = true) {
   state.playhead = Math.max(0, Math.min(projectDuration(state.project), time));
   updatePlayheadPosition();
+  renderInspector();
   if (updateMedia) {
     syncMedia(state.playhead, false);
     renderFrame();
@@ -715,7 +716,7 @@ function renderInspector() {
         line.className = "effect-control";
         const labelLine = document.createElement("label");
         const caption = document.createElement("span"); caption.textContent = control.label;
-        const value = document.createElement("span"); value.textContent = Number(effect.parameters[control.key]).toFixed(control.step < 1 ? 1 : 0) + control.unit;
+        const value = document.createElement("span"); value.textContent = Number(effectParameterAt(effect, control.key, Math.max(0, state.playhead - clip.start))).toFixed(control.step < 1 ? 1 : 0) + control.unit;
         const key = document.createElement("button");
         key.className = "key-button" + ((effect.keyframes?.[control.key] || []).some(frame => Math.abs(frame.time - (state.playhead - clip.start)) < 0.04) ? " keyed" : "");
         key.textContent = "◇";
@@ -728,7 +729,7 @@ function renderInspector() {
         });
         labelLine.append(caption, value, key);
         const input = document.createElement("input");
-        input.type = "range"; input.min = control.min; input.max = control.max; input.step = control.step; input.value = effect.parameters[control.key];
+        input.type = "range"; input.min = control.min; input.max = control.max; input.step = control.step; input.value = effectParameterAt(effect, control.key, Math.max(0, state.playhead - clip.start));
         input.addEventListener("pointerdown", remember);
         input.addEventListener("pointerdown", remember);
         input.addEventListener("input", () => {
