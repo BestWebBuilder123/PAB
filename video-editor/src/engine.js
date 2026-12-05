@@ -77,6 +77,40 @@ export function moveClip(project, clipId, start, trackId) {
   return true;
 }
 
+function trimKeyframeMap(map, from, duration, fallback = {}) {
+  const result = {};
+  for (const [property, source] of Object.entries(map || {})) {
+    const frames = (source || []).slice().sort((x, y) => x.time - y.time);
+    if (!frames.length) continue;
+    const easing = frames.filter(frame => frame.time <= from).at(-1)?.easing || "linear";
+    const value = animatedValue(frames, from, fallback[property] ?? 0);
+    result[property] = [{ time: 0, value, easing }, ...frames
+      .filter(frame => frame.time > from && frame.time <= from + duration)
+      .map(frame => ({ ...frame, time: frame.time - from }))];
+  }
+  return result;
+}
+
+function splitKeyframeMap(map, splitTime, fallback = {}) {
+  const left = {};
+  const right = {};
+  for (const [property, source] of Object.entries(map || {})) {
+    const frames = (source || []).slice().sort((x, y) => x.time - y.time);
+    if (!frames.length) continue;
+    const value = animatedValue(frames, splitTime, fallback[property] ?? 0);
+    const easing = frames.filter(frame => frame.time <= splitTime).at(-1)?.easing || "linear";
+    left[property] = frames.filter(frame => frame.time <= splitTime);
+    if (!left[property].some(frame => Math.abs(frame.time - splitTime) < 0.0001)) {
+      left[property].push({ time: splitTime, value, easing });
+    }
+    right[property] = [
+      { time: 0, value, easing },
+      ...frames.filter(frame => frame.time > splitTime).map(frame => ({ ...frame, time: frame.time - splitTime }))
+    ];
+  }
+  return [left, right];
+}
+
 export function trimClip(project, clipId, edge, timelineTime, minDuration = 0.08) {
   const clip = project.clips.find(item => item.id === clipId);
   if (!clip) return false;
@@ -88,9 +122,22 @@ export function trimClip(project, clipId, edge, timelineTime, minDuration = 0.08
     clip.start = nextStart;
     clip.sourceStart += delta;
     clip.duration -= delta;
+    clip.keyframes = trimKeyframeMap(clip.keyframes, delta, clip.duration, clip.transform);
+    clip.effects = clip.effects.map(effect => ({
+      ...effect,
+      keyframes: trimKeyframeMap(effect.keyframes, delta, clip.duration, effect.parameters)
+    }));
   } else if (edge === "end") {
     const nextEnd = Math.max(clip.start + minDuration, Number(timelineTime));
     clip.duration = Math.max(minDuration, nextEnd - clip.start);
+    for (const frames of Object.values(clip.keyframes || {})) {
+      for (let i = frames.length - 1; i >= 0; i--) if (frames[i].time > clip.duration) frames.splice(i, 1);
+    }
+    clip.effects.forEach(effect => {
+      for (const frames of Object.values(effect.keyframes || {})) {
+        for (let i = frames.length - 1; i >= 0; i--) if (frames[i].time > clip.duration) frames.splice(i, 1);
+      }
+    });
   } else return false;
   project.updatedAt = Date.now();
   return true;
@@ -109,10 +156,21 @@ export function splitClip(project, clipId, timelineTime) {
     id: makeId("clip"),
     start: cut,
     sourceStart: clip.sourceStart + leftDuration,
-    duration: clip.duration - leftDuration,
-    effects: structuredClone(clip.effects),
-    keyframes: structuredClone(clip.keyframes)
+    duration: clip.duration - leftDuration
   };
+  const [leftKeys, rightKeys] = splitKeyframeMap(clip.keyframes, leftDuration, clip.transform);
+  clip.keyframes = leftKeys;
+  right.keyframes = rightKeys;
+  const rightEffectKeyframes = [];
+  clip.effects.forEach(effect => {
+    const [leftEffectKeys, rightEffectKeys] = splitKeyframeMap(effect.keyframes, leftDuration, effect.parameters);
+    effect.keyframes = leftEffectKeys;
+    rightEffectKeyframes.push(rightEffectKeys);
+  });
+  right.effects = clip.effects.map((effect, index) => ({
+    ...structuredClone(effect),
+    keyframes: rightEffectKeyframes[index]
+  }));
   clip.duration = leftDuration;
   project.clips.splice(index + 1, 0, right);
   project.updatedAt = Date.now();
