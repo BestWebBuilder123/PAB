@@ -535,13 +535,14 @@ function syncMedia(time, play) {
 }
 
 function ensureAudioGraph() {
-  if (state.audioContext) return;
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return;
-  state.audioContext = new Context();
-  state.audioDestination = state.audioContext.createMediaStreamDestination();
+  if (!state.audioContext) {
+    state.audioContext = new Context();
+    state.audioDestination = state.audioContext.createMediaStreamDestination();
+  }
   for (const [assetId, asset] of state.assets) {
-    if (asset.type !== "audio" && asset.type !== "video") continue;
+    if ((asset.type !== "audio" && asset.type !== "video") || state.audioNodes.has(assetId)) continue;
     try {
       const source = state.audioContext.createMediaElementSource(asset.element);
       const gain = state.audioContext.createGain();
