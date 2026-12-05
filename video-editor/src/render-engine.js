@@ -71,7 +71,7 @@ export function createMediaElement(asset, url) {
   }
   const video = document.createElement("video");
   video.preload = "auto";
-  video.muted = true;
+  video.muted = false;
   video.playsInline = true;
   video.src = url;
   return { element: video, url };
