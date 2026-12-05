@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createProject, createTrack, createClip, createTextClip, splitClip, trimClip, moveClip, setKeyframe, animatedValue, propertyAt, activeClipsAt, addEffect } from "../src/engine.js";
+import { createProject, createTrack, createClip, createTextClip, projectDuration, splitClip, trimClip, moveClip, setKeyframe, animatedValue, propertyAt, activeClipsAt, addEffect } from "../src/engine.js";
 import { validatePlugin, EFFECTS, filterForEffects } from "../src/effects.js";
 import { setEffectKeyframe } from "../src/engine.js";
 
@@ -97,11 +97,13 @@ test("trimming a clip start shifts keyframes without changing current animation 
 
 test("text clips are regular timeline layers with persisted formatting", () => {
   const { project, track } = fixture();
-  const text = createTextClip(track.id, 3, "Hello\nMotion");
+  const text = createTextClip(track.id, 3, "Hello
+Motion");
   project.clips.push(text);
   assert.equal(text.type, "text");
   assert.equal(text.start, 3);
   assert.equal(text.duration, 4);
-  assert.equal(text.text.content, "Hello\nMotion");
+  assert.equal(text.text.content, "Hello
+Motion");
   assert.equal(projectDuration(project), 14);
 });
