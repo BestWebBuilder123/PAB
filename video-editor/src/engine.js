@@ -63,7 +63,7 @@ export function activeClipsAt(project, time) {
       const track = project.tracks.find(item => item.id === clip.trackId);
       return track && !track.hidden;
     })
-    .sort((a, b) => (trackOrder.get(a.trackId) || 0) - (trackOrder.get(b.trackId) || 0));
+    .sort((a, b) => (trackOrder.get(b.trackId) || 0) - (trackOrder.get(a.trackId) || 0));
 }
 
 export function moveClip(project, clipId, start, trackId) {
