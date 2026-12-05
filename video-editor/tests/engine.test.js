@@ -73,3 +73,24 @@ test("effect parameters can be animated on a clip", () => {
   setEffectKeyframe(blur, "amount", 4, 12);
   assert.equal(filterForEffects(clip.effects, 2), "blur(6px)");
 });
+
+test("splitting a clip rebases keyframes to keep animation continuous", () => {
+  const { project, clip } = fixture();
+  setKeyframe(clip, "opacity", 2, 0);
+  setKeyframe(clip, "opacity", 10, 1);
+  const right = splitClip(project, clip.id, 6);
+  assert.ok(right);
+  assert.equal(propertyAt(right, "opacity", 6), 0.5);
+  assert.equal(propertyAt(right, "opacity", 7), 0.625);
+  assert.equal(clip.keyframes.opacity.at(-1).time, 4);
+});
+
+test("trimming a clip start shifts keyframes without changing current animation value", () => {
+  const { project, clip } = fixture();
+  setKeyframe(clip, "opacity", 2, 0);
+  setKeyframe(clip, "opacity", 10, 1);
+  assert.equal(trimClip(project, clip.id, "start", 5), true);
+  assert.equal(propertyAt(clip, "opacity", 5), 0.375);
+  assert.equal(propertyAt(clip, "opacity", 7), 0.625);
+  assert.equal(clip.keyframes.opacity[0].time, 0);
+});
