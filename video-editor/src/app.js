@@ -24,7 +24,12 @@ function toast(message, error = false) {
   setTimeout(() => node.remove(), 2900);
 }
 
-function currentProject() { return state.project; }\n\nfunction watchMediaElement(element, type) {\n  const events = type === "image" ? ["load"] : ["loadeddata", "seeked", "timeupdate"];\n  events.forEach(name => element.addEventListener(name, renderFrame));\n}
+function currentProject() { return state.project; }
+
+function watchMediaElement(element, type) {
+  const events = type === "image" ? ["load"] : ["loadeddata", "seeked", "timeupdate"];
+  events.forEach(name => element.addEventListener(name, renderFrame));
+}
 function selectedClip() { return state.project?.clips.find(clip => clip.id === state.selectedClipId) || null; }
 function selectedTrack() { const clip = selectedClip(); return clip ? state.project.tracks.find(track => track.id === clip.trackId) : null; }
 function frameStep() { return 1 / (state.project?.settings.fps || 30); }
@@ -106,7 +111,8 @@ async function hydrateAssets(project) {
     if (!stored?.file) continue;
     const url = URL.createObjectURL(stored.file);
     const media = createMediaElement(metadata, url);
-    state.assets.set(metadata.id, { ...metadata, ...media, file: stored.file });\n    watchMediaElement(media.element, metadata.type);
+    state.assets.set(metadata.id, { ...metadata, ...media, file: stored.file });
+    watchMediaElement(media.element, metadata.type);
     restored.push(metadata.id);
   }
   if (restored.length !== (project.assets || []).length) {
@@ -223,7 +229,8 @@ async function importFiles(fileList) {
     const media = createMediaElement(descriptor, url);
     const duration = await waitForMedia(media.element, type);
     descriptor.duration = Math.max(0.1, duration || 5);
-    state.assets.set(id, { ...descriptor, ...media, file });\n    watchMediaElement(media.element, type);
+    state.assets.set(id, { ...descriptor, ...media, file });
+    watchMediaElement(media.element, type);
     state.project.assets.push(descriptor);
     await ProjectStore.saveAsset({ id, projectId: state.project.id, file, name: file.name, type, duration: descriptor.duration });
     const track = findDefaultTrack(type);
@@ -647,10 +654,9 @@ function renderInspector() {
       const numeric = Math.max(min, Math.min(max, Number(value)));
       valueInput.value = String(numeric);
       slider.value = String(numeric);
-      clip.transform[property] = numeric;
       const frames = clip.keyframes[property] || [];
-      const atTime = frames.find(frame => Math.abs(frame.time - (state.playhead - clip.start)) < 0.04);
-      if (atTime) atTime.value = numeric;
+      if (frames.length) setKeyframe(clip, property, state.playhead, numeric);
+      else clip.transform[property] = numeric;
       renderFrame();
       if (!recorded) { scheduleSave(); }
     };
@@ -939,7 +945,8 @@ function finishExportUi() {
   state.exportRecorder = null;
   state.exportStream?.getTracks?.().forEach(track => track.stop());
   state.exportStream = null;
-  state.renderer?.resize(1280, 720);
+  const fullPreview = $("qualityBtn").textContent === "FULL";
+  state.renderer?.resize(fullPreview ? 1280 : 640, fullPreview ? 720 : 360);
   state.playhead = 0;
   updatePlayheadPosition();
   syncMedia(0, false);
