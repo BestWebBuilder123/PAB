@@ -426,11 +426,15 @@ function renderTimeline() {
 }
 
 function startClipDrag(event) {
+  event.stopPropagation();
   const element = event.currentTarget;
   const clipId = element.dataset.clipId;
   const clip = state.project.clips.find(item => item.id === clipId);
   if (!clip) return;
-  selectClip(clipId);
+  state.selectedClipId = clipId;
+  renderInspector();
+  document.querySelectorAll(".timeline-clip").forEach(node => node.classList.toggle("selected", node.dataset.clipId === clipId));
+  renderFrame();
   const track = state.project.tracks.find(item => item.id === clip.trackId);
   if (track?.locked) { toast("This track is locked.", true); return; }
   const edge = event.target.dataset.edge;
@@ -839,6 +843,7 @@ function updateProjectName() {
 
 function startScrub(event) {
   if (event.target.closest(".timeline-clip")) return;
+  if (state.playing) pausePlayback();
   const rect = $("timelineScrollArea").getBoundingClientRect();
   const x = event.clientX - rect.left + $("timelineScrollArea").scrollLeft;
   setPlayhead(snapTime(x / state.zoom));
@@ -878,11 +883,12 @@ function startExport() {
     state.exporting = true;
     state.exportStarted = performance.now();
     state.exportChunks = chunks;
+    state.exportCancelled = false;
     state.exportStream = stream;
     recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
     recorder.onerror = event => { toast("Export failed: " + (event.error?.message || "recording error"), true); finishExportUi(); };
     recorder.onstop = () => {
-      if (chunks.length) {
+      if (!state.exportCancelled && chunks.length) {
         const blob = new Blob(chunks, { type: choice[0] });
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
@@ -891,6 +897,8 @@ function startExport() {
         anchor.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
         toast("Export finished");
+      } else if (state.exportCancelled) {
+        toast("Export cancelled");
       }
       finishExportUi();
     };
@@ -942,6 +950,7 @@ function finishExportUi() {
 }
 
 function cancelExport() {
+  state.exportCancelled = true;
   if (state.exportRecorder?.state === "recording") state.exportRecorder.stop();
   else finishExportUi();
   $("exportFormatNote").textContent = "Export cancelled.";
@@ -1009,8 +1018,10 @@ function bindEvents() {
   });
   $("startExportBtn").addEventListener("click", startExport);
   $("qualityBtn").addEventListener("click", () => {
-    $("qualityBtn").textContent = $("qualityBtn").textContent === "DRAFT" ? "FULL" : "DRAFT";
-    toast("Preview quality preference changed. Export resolution is set separately.");
+    const full = $("qualityBtn").textContent === "DRAFT";
+    $("qualityBtn").textContent = full ? "FULL" : "DRAFT";
+    state.renderer?.resize(full ? 1280 : 640, full ? 720 : 360);
+    renderFrame();
   });
   $("fullscreenBtn").addEventListener("click", () => {
     const stage = document.querySelector(".preview-mat");
