@@ -1,6 +1,6 @@
 {
   "name": "pab-mobile",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "start": "react-native start",
@@ -12,7 +12,8 @@
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-image-picker": "^8.2.1",
-    "react-native-url-polyfill": "^2.0.0"
+    "react-native-url-polyfill": "^2.0.0",
+    "react-native-webview": "^13.16.0"
   },
   "devDependencies": {
     "@types/react": "~19.2.0",
